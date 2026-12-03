@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Explore index</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+body{margin:0;background:#F7F7F5}
+a{color:#2F5BEA}a:hover{color:#1E40AF}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F7F7F5; font-family: Inter, system-ui, sans-serif; color: #18181B">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 32px; background: #FFFFFF; border-bottom: 1px solid #E4E4E0">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <a href="Overview.dc.html" aria-label="Back to Project docs" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; color: #52525B">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+      </a>
+      <div style="display: flex; flex-direction: column">
+        <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">Explore index</span>
+        <span style="font-size: 13px; color: #52525B">Project docs · see exactly what the RAG stored</span>
+      </div>
+    </div>
+  </header>
+
+  <div style="max-width: 1440px; margin: 0 auto; padding: 24px 32px 48px; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+    <nav aria-label="Files" style="flex: 0 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 16px; background: #FFFFFF; border: 1px solid #E4E4E0; border-radius: 14px">
+      <label for="filesearch" style="font-size: 13px; font-weight: 600; color: #52525B">Files</label>
+      <input id="filesearch" type="text" placeholder="Filter files…" style="min-height: 40px; padding: 0 10px; border: 1px solid #D4D4CF; border-radius: 8px; font: inherit; font-size: 14px">
+      <sc-for list="{{files}}" as="f" hint-placeholder-count="7">
+        <a href="Explore.dc.html" style="{{f.style}}">
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{f.name}}</span>
+          <span style="{{f.metaStyle}}">{{f.meta}}</span>
+        </a>
+      </sc-for>
+    </nav>
+
+    <main style="flex: 999 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 20px; background: #FFFFFF; border: 1px solid #E4E4E0; border-radius: 14px">
+      <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px">
+        <h1 style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 17px; font-weight: 500">docs/setup/local-dev.md</h1>
+        <span style="font-size: 13px; color: #52525B">4 chunks · Markdown headings · overlap 20 tokens</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: #52525B">
+        <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 3px; background: #FEF3C7; border: 1px solid #F59E0B"></span>Overlap (repeated from previous chunk)</span>
+        <span>Click a chunk to find it on the map</span>
+      </div>
+      <sc-for list="{{chunks}}" as="c" hint-placeholder-count="4">
+        <button type="button" onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="{{c.style}}">
+          <span style="display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 700; color: #52525B">
+            <span>CHUNK {{c.n}}</span><span>{{c.tokens}} tokens</span>
+          </span>
+          <span style="display: block; font-size: 14px; line-height: 1.55; white-space: pre-line"><sc-if value="{{c.hasOverlap}}" hint-placeholder-val="{{ false }}"><span style="background: #FEF3C7; border-radius: 3px; padding: 1px 2px">{{c.overlap}}</span> </sc-if>{{c.text}}</span>
+        </button>
+      </sc-for>
+    </main>
+
+    <aside aria-label="Embedding map" style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 20px; background: #FFFFFF; border: 1px solid #E4E4E0; border-radius: 14px">
+      <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700">Map of meaning</h2>
+      <p style="margin: 0; font-size: 14px; color: #52525B; line-height: 1.5">Every dot is one chunk. Their embeddings (768 numbers each) are squashed to 2D, so dots that sit close together mean similar things.</p>
+      <svg viewBox="0 0 400 300" role="img" aria-label="Scatter plot of chunks, clustered by topic" style="width: 100%; height: auto; border-radius: 10px; background: #FAFAF8; border: 1px solid #E4E4E0">
+        <sc-for list="{{dots}}" as="d" hint-placeholder-count="40">
+          <circle cx="{{d.x}}" cy="{{d.y}}" r="{{d.r}}" fill="{{d.c}}" fill-opacity="{{d.op}}" stroke="{{d.stroke}}" stroke-width="{{d.sw}}"></circle>
+        </sc-for>
+      </svg>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px">
+        <sc-for list="{{legend}}" as="l" hint-placeholder-count="4">
+          <span style="display: inline-flex; align-items: center; gap: 6px"><span style="{{l.sw}}"></span>{{l.label}}</span>
+        </sc-for>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #E4E4E0">
+        <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.05em; color: #52525B">NEAREST CHUNKS TO CHUNK {{selN}}</span>
+        <sc-for list="{{near}}" as="n" hint-placeholder-count="3">
+          <div style="display: flex; justify-content: space-between; gap: 10px; font-size: 13px">
+            <span style="font-family: 'JetBrains Mono', monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{n.f}}</span>
+            <span style="font-family: 'JetBrains Mono', monospace; font-weight: 600">{{n.s}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2F5BEA","options":["#2F5BEA","#0F766E","#7C3AED","#C2410C"]},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: 2 };
+  }
+  renderVals() {
+    var self = this;
+    var accent = this.props.accent ?? '#2F5BEA';
+    var sel = this.state.sel;
+    var files = [
+      { name: 'setup/local-dev.md', meta: '4 chunks', on: true },
+      { name: 'setup/env-vars.md', meta: '3 chunks' },
+      { name: 'runbooks/migrations.pdf', meta: '11 chunks · 6 pages' },
+      { name: 'runbooks/deploys.pdf', meta: '18 chunks · 9 pages' },
+      { name: 'adr/004-postgres.md', meta: '5 chunks' },
+      { name: 'scans/contract-2019.pdf', meta: 'No text layer. Turn on OCR', bad: true },
+      { name: 'scans/invoice-03.pdf', meta: 'No text layer. Turn on OCR', bad: true }
+    ].map(function (f) {
+      return Object.assign({}, f, {
+        style: 'display: flex; flex-direction: column; gap: 2px; padding: 10px; border-radius: 8px; text-decoration: none; color: #18181B; ' + (f.on ? 'background: #F5F7FF; box-shadow: inset 3px 0 0 ' + accent : 'background: transparent'),
+        metaStyle: 'font-size: 12px; color: ' + (f.bad ? '#B91C1C' : '#52525B')
+      });
+    });
+    var RAW = [
+      { tokens: 64, overlap: '', text: '# Local development\nYou need Node 20, Docker and pnpm. Clone the repo and run pnpm install from the root.', pos: [92, 118] },
+      { tokens: 71, overlap: '…run pnpm install from the root.', text: '## Database\nStart Postgres with docker compose up db, then run npm run db:migrate from the repo root to create the tables.', pos: [118, 96] },
+      { tokens: 58, overlap: '…to create the tables.', text: '## Environment variables\nCopy .env.example to .env. DATABASE_URL must point to the local container on port 5432.', pos: [128, 128] },
+      { tokens: 49, overlap: '…on port 5432.', text: '## Running the app\nRun pnpm dev and open localhost:3000. Hot reload is on by default.', pos: [78, 142] }
+    ];
+    var NEAR = [
+      [{ f: 'setup/env-vars.md #1', s: '0.81' }, { f: 'README.md #2', s: '0.77' }, { f: 'setup/local-dev.md #4', s: '0.74' }],
+      [{ f: 'runbooks/migrations.pdf p.3', s: '0.88' }, { f: 'runbooks/migrations.pdf p.1', s: '0.84' }, { f: 'adr/004-postgres.md #2', s: '0.71' }],
+      [{ f: 'setup/env-vars.md #2', s: '0.90' }, { f: 'runbooks/deploys.pdf p.2', s: '0.69' }, { f: 'setup/local-dev.md #2', s: '0.66' }],
+      [{ f: 'README.md #3', s: '0.79' }, { f: 'setup/local-dev.md #1', s: '0.74' }, { f: 'runbooks/deploys.pdf p.5', s: '0.61' }]
+    ];
+    var chunks = RAW.map(function (c, i) {
+      var on = i + 1 === sel;
+      return {
+        n: i + 1, tokens: c.tokens, text: c.text, overlap: c.overlap, hasOverlap: !!c.overlap, on: on,
+        pick: function () { self.setState({ sel: i + 1 }); },
+        style: 'display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 12px 14px; border-radius: 10px; text-align: left; font: inherit; color: #18181B; cursor: pointer; ' +
+          (on ? 'border: 2px solid ' + accent + '; background: #F5F7FF' : 'border: 1px solid #E4E4E0; background: #FFFFFF')
+      };
+    });
+    var GROUPS = [
+      { label: 'Setup guides', c: accent, cx: 105, cy: 120 },
+      { label: 'Runbooks', c: '#C2410C', cx: 270, cy: 90 },
+      { label: 'Decisions (ADRs)', c: '#0F766E', cx: 300, cy: 215 },
+      { label: 'API reference', c: '#7C3AED', cx: 140, cy: 235 }
+    ];
+    var seed = 7;
+    var rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    var dots = [];
+    GROUPS.forEach(function (g) {
+      for (var k = 0; k < 26; k++) {
+        var a = rnd() * Math.PI * 2, d = Math.sqrt(rnd()) * 48;
+        dots.push({ x: Math.round(g.cx + Math.cos(a) * d * 1.2), y: Math.round(g.cy + Math.sin(a) * d * 0.85), r: 4, c: g.c, op: 0.35, stroke: 'none', sw: 0 });
+      }
+    });
+    RAW.forEach(function (c, i) {
+      var on = i + 1 === sel;
+      dots.push({ x: c.pos[0], y: c.pos[1], r: on ? 9 : 6, c: accent, op: 1, stroke: '#18181B', sw: on ? 2.5 : 1.5 });
+    });
+    var legend = GROUPS.map(function (g) { return { label: g.label, sw: 'width: 12px; height: 12px; border-radius: 50%; background: ' + g.c }; })
+      .concat([{ label: 'This file', sw: 'width: 12px; height: 12px; border-radius: 50%; background: ' + accent + '; box-shadow: 0 0 0 2px #18181B' }]);
+    return { accent: accent, files: files, chunks: chunks, dots: dots, legend: legend, selN: sel, near: NEAR[sel - 1] };
+  }
+}
+</script>
+</body>
+</html>

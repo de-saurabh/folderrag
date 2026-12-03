@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chat with Project docs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+body{margin:0;background:#F7F7F5}
+a{color:#2F5BEA}a:hover{color:#1E40AF}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F7F7F5; font-family: Inter, system-ui, sans-serif; color: #18181B; display: flex; flex-direction: column">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 14px 32px; background: #FFFFFF; border-bottom: 1px solid #E4E4E0">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px">
+      <a href="Main.dc.html" aria-label="Back to my RAGs" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; color: #52525B">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+      </a>
+      <div style="display: flex; flex-direction: column">
+        <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">Project docs</span>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #52525B">localhost:3000/rag/project-docs · 210 files · 6,904 chunks</span>
+      </div>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+      <label for="model" style="font-size: 13px; font-weight: 600; color: #52525B">Model</label>
+      <select id="model" value="{{model}}" onChange="{{pickModel}}" style="min-height: 44px; padding: 0 10px; border: 1px solid #D4D4CF; border-radius: 10px; font: inherit; font-size: 14px; background: #FFFFFF">
+        <sc-for list="{{models}}" as="m" hint-placeholder-count="4">
+          <option value="{{m.v}}">{{m.v}}</option>
+        </sc-for>
+      </select>
+      <button type="button" onClick="{{toggleInspect}}" aria-pressed="{{inspect}}" style="display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border: 1px solid #D4D4CF; border-radius: 10px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">
+        <span style="{{track}}"><span style="{{knob}}"></span></span>
+        Show how answers are made
+      </button>
+    </div>
+  </header>
+  <sc-if value="{{needsKey}}" hint-placeholder-val="{{ false }}">
+    <p style="margin: 0; padding: 10px 32px; background: #FEF3C7; color: #78350F; font-size: 14px">This provider needs an API key. Add it in Settings. Your index stays the same, so no re-indexing is needed.</p>
+  </sc-if>
+
+  <div style="flex: 1; width: 100%; max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding: 24px 32px 32px; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+    <nav aria-label="Conversations" style="flex: 0 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 14px; background: #FFFFFF; border: 1px solid #E4E4E0; border-radius: 14px">
+      <button type="button" style="min-height: 44px; margin-bottom: 6px; border: 1px solid #D4D4CF; border-radius: 10px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ New chat</button>
+      <sc-for list="{{history}}" as="h" hint-placeholder-count="5">
+        <a href="Chat.dc.html" style="{{h.style}}">
+          <span style="font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{h.t}}</span>
+          <span style="font-size: 12px; color: #52525B">{{h.when}}</span>
+        </a>
+      </sc-for>
+    </nav>
+    <main style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+      <div style="align-self: flex-end; max-width: 80%; padding: 12px 16px; border-radius: 14px 14px 4px 14px; background: #18181B; color: #FFFFFF; font-size: 15px; line-height: 1.5">How do we run database migrations locally?</div>
+
+      <article style="display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E4E4E0">
+        <p style="margin: 0; font-size: 15px; line-height: 1.65">Start Postgres with <code style="font-family: 'JetBrains Mono', monospace; font-size: 13px; padding: 2px 6px; border-radius: 4px; background: #F0F0EC">docker compose up db</code>, then run <code style="font-family: 'JetBrains Mono', monospace; font-size: 13px; padding: 2px 6px; border-radius: 4px; background: #F0F0EC">npm run db:migrate</code> from the repo root <span style="{{cite}}">1</span>. If a migration fails halfway, roll it back with <code style="font-family: 'JetBrains Mono', monospace; font-size: 13px; padding: 2px 6px; border-radius: 4px; background: #F0F0EC">npm run db:rollback</code> before trying again <span style="{{cite}}">2</span>.</p>
+        <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #E4E4E0">
+          <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.05em; color: #52525B">SOURCES</span>
+          <a href="Chat.dc.html" style="display: flex; align-items: center; gap: 10px; font-size: 14px; text-decoration: none"><span style="{{cite}}">1</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px">docs/setup/local-dev.md</span><span style="color: #52525B">· section “Database”</span></a>
+          <a href="Chat.dc.html" style="display: flex; align-items: center; gap: 10px; font-size: 14px; text-decoration: none"><span style="{{cite}}">2</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px">docs/runbooks/migrations.pdf</span><span style="color: #52525B">· page 3</span></a>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
+          <span style="font-size: 12px; color: #52525B">Answered by {{model}} · 2.4 s</span>
+          <div style="display: flex; gap: 6px">
+            <button type="button" onClick="{{rateUp}}" aria-pressed="{{ratedUp}}" aria-label="Helpful" style="{{upStyle}}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.3a2 2 0 0 0 2-1.7l1.4-9A2 2 0 0 0 19.7 9z"></path><path d="M7 22H4V11h3"></path></svg>
+            </button>
+            <button type="button" onClick="{{rateDown}}" aria-pressed="{{ratedDown}}" aria-label="Not helpful" style="{{downStyle}}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.7a2 2 0 0 0-2 1.7l-1.4 9A2 2 0 0 0 4.3 15z"></path><path d="M17 2h3v11h-3"></path></svg>
+            </button>
+          </div>
+        </div>
+        <sc-if value="{{ratedDown}}" hint-placeholder-val="{{ false }}">
+          <p style="margin: 0; font-size: 13px; color: #52525B">Thanks. This question was sent to <a href="Evals.dc.html">Evals</a> so you can test fixes against it.</p>
+        </sc-if>
+      </article>
+
+      <div style="align-self: flex-end; max-width: 80%; padding: 12px 16px; border-radius: 14px 14px 4px 14px; background: #18181B; color: #FFFFFF; font-size: 15px; line-height: 1.5">What's our uptime SLA for the payments API?</div>
+      <article style="display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E4E4E0">
+        <div role="note" style="display: flex; gap: 10px; padding: 10px 12px; border-radius: 10px; background: #FEF3C7; color: #78350F; font-size: 14px; line-height: 1.5">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M12 3l10 18H2z"></path><path d="M12 10v5M12 18h.01"></path></svg>
+          <span><strong>Low confidence.</strong> The best matching chunk scored 0.31, below your 0.40 warning level. Your documents may not cover this.</span>
+        </div>
+        <p style="margin: 0; font-size: 15px; line-height: 1.65">I couldn't find an uptime SLA for the payments API in these documents. The closest match is a general note about monitoring in the deploy runbook, which doesn't give a number.</p>
+        <span style="font-size: 12px; color: #52525B">Answered by {{model}} · 1.9 s</span>
+      </article>
+
+      <form style="display: flex; gap: 10px; padding: 10px; border: 1px solid #D4D4CF; border-radius: 14px; background: #FFFFFF; margin-top: 8px">
+        <label for="ask" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Ask a question</label>
+        <input id="ask" type="text" placeholder="Ask anything about this folder…" style="flex: 1; min-width: 0; min-height: 44px; padding: 0 10px; border: 0; font: inherit; font-size: 15px; background: transparent">
+        <button type="button" aria-label="Send" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: 10px; background: {{accent}}; color: #FFFFFF; cursor: pointer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+        </button>
+      </form>
+    </main>
+
+    <sc-if value="{{inspect}}" hint-placeholder-val="{{ true }}">
+      <aside aria-label="How this answer was made" style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 20px; background: #FFFFFF; border: 1px solid #E4E4E0; border-radius: 14px">
+        <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700">How this answer was made</h2>
+
+        <div style="display: flex; gap: 12px">
+          <span style="{{stepDot}}">1</span>
+          <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+            <span style="font-weight: 600; font-size: 15px">Your question became a vector</span>
+            <span style="font-size: 14px; color: #52525B; line-height: 1.5">nomic-embed-text turned it into 768 numbers that capture its meaning. <a href="Builder.dc.html">What's an embedding?</a></span>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px">
+          <span style="{{stepDot}}">2</span>
+          <div style="display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0">
+            <span style="font-weight: 600; font-size: 15px">Hybrid search picked the top 5 chunks</span>
+            <sc-for list="{{chunks}}" as="c" hint-placeholder-count="5">
+              <div style="{{c.box}}">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+                  <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{c.file}}</span>
+                  <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600">{{c.score}}</span>
+                </div>
+                <div style="height: 6px; border-radius: 3px; background: #F0F0EC; overflow: hidden"><div style="{{c.bar}}"></div></div>
+                <span style="font-size: 13px; color: #3F3F46; line-height: 1.45">{{c.text}}</span>
+                <span style="font-size: 12px; color: #52525B">{{c.tag}}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px">
+          <span style="{{stepDot}}">3</span>
+          <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+            <span style="font-weight: 600; font-size: 15px">The LLM wrote the answer</span>
+            <span style="font-size: 14px; color: #52525B; line-height: 1.5">System prompt + 5 chunks + your question were sent to {{model}}: 3,180 tokens in, 96 out.</span>
+            <button type="button" onClick="{{togglePrompt}}" aria-expanded="{{showPrompt}}" style="align-self: flex-start; min-height: 40px; padding: 0 12px; border: 1px solid #D4D4CF; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{promptLabel}}</button>
+            <sc-if value="{{showPrompt}}" hint-placeholder-val="{{ false }}">
+              <pre style="margin: 0; padding: 12px 14px; border-radius: 10px; background: #18181B; color: #F4F4F5; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.6; white-space: pre-wrap">{{promptText}}</pre>
+            </sc-if>
+          </div>
+        </div>
+      </aside>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2F5BEA","options":["#2F5BEA","#0F766E","#7C3AED","#C2410C"]},"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { model: 'llama3.1:8b · Ollama', inspect: true, rating: null, showPrompt: false };
+  }
+  renderVals() {
+    var self = this;
+    var accent = this.props.accent ?? '#2F5BEA';
+    var st = this.state;
+    var models = ['llama3.1:8b · Ollama', 'qwen2.5:7b · Ollama', 'Claude Sonnet · Anthropic', 'gpt-4o-mini · OpenAI', 'Llama 3.3 70B · Groq'].map(function (v) { return { v: v }; });
+    var raw = [
+      { file: 'docs/setup/local-dev.md', score: 0.86, text: '…start the database with docker compose up db, then run npm run db:migrate from the repo root…', used: '[1] Cited in answer' },
+      { file: 'docs/runbooks/migrations.pdf · p.3', score: 0.79, text: '…if a migration fails partway, run npm run db:rollback before retrying…', used: '[2] Cited in answer' },
+      { file: 'docs/setup/env-vars.md', score: 0.71, text: '…DATABASE_URL must point to the local container (port 5432)…', used: 'Given to the LLM, not cited' },
+      { file: 'docs/runbooks/migrations.pdf · p.1', score: 0.58, text: '…migrations live in /db/migrations and run in filename order…', used: 'Given to the LLM, not cited' },
+      { file: 'docs/adr/004-postgres.md', score: 0.44, text: '…we chose Postgres over MySQL for JSONB support…', used: 'Given to the LLM, not cited' }
+    ];
+    var chunks = raw.map(function (c, i) {
+      var cited = i < 2;
+      return {
+        file: c.file, score: c.score.toFixed(2), text: c.text, tag: c.used,
+        bar: 'height: 100%; width: ' + Math.round(c.score * 100) + '%; background: ' + (cited ? accent : '#A1A19A'),
+        box: 'display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 10px; border: 1px solid ' + (cited ? accent : '#E4E4E0') + '; background: ' + (cited ? '#F5F7FF' : '#FFFFFF')
+      };
+    });
+    var rateBtn = function (on, bad) {
+      return 'display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 8px; cursor: pointer; ' +
+        (on ? (bad ? 'border: 1px solid #B91C1C; background: #FEE2E2; color: #B91C1C' : 'border: 1px solid #166534; background: #DCFCE7; color: #166534') : 'border: 1px solid #E4E4E0; background: #FFFFFF; color: #52525B');
+    };
+    var history = [
+      { t: 'How do we run database migrations locally?', when: 'Now', on: true },
+      { t: 'Where are env vars documented?', when: 'Yesterday' },
+      { t: 'Summarise ADR 004', when: 'Mon' },
+      { t: 'Deploy checklist', when: 'Last week' }
+    ].map(function (h) {
+      return Object.assign({}, h, { style: 'display: flex; flex-direction: column; gap: 2px; padding: 10px; border-radius: 8px; text-decoration: none; color: #18181B; ' + (h.on ? 'background: #F5F7FF; box-shadow: inset 3px 0 0 ' + accent : 'background: transparent') });
+    });
+    var promptText = 'SYSTEM: Answer only from the provided context. If the answer is not there, say you don’t know. Cite sources as [n].\n\nCONTEXT:\n[1] docs/setup/local-dev.md — …start the database with docker compose up db…\n[2] docs/runbooks/migrations.pdf p.3 — …if a migration fails partway…\n[3] … [4] … [5] …\n\nUSER: How do we run database migrations locally?';
+    return {
+      history: history, promptText: promptText, showPrompt: st.showPrompt,
+      promptLabel: st.showPrompt ? 'Hide the exact prompt' : 'View the exact prompt',
+      togglePrompt: function () { self.setState({ showPrompt: !self.state.showPrompt }); },
+      ratedUp: st.rating === 'up', ratedDown: st.rating === 'down',
+      upStyle: rateBtn(st.rating === 'up', false), downStyle: rateBtn(st.rating === 'down', true),
+      rateUp: function () { self.setState({ rating: self.state.rating === 'up' ? null : 'up' }); },
+      rateDown: function () { self.setState({ rating: self.state.rating === 'down' ? null : 'down' }); },
+      accent: accent, models: models, model: st.model, chunks: chunks, inspect: st.inspect,
+      needsKey: st.model.indexOf('Ollama') === -1,
+      pickModel: function (e) { self.setState({ model: e.target.value }); },
+      toggleInspect: function () { self.setState({ inspect: !self.state.inspect }); },
+      track: 'position: relative; width: 36px; height: 20px; border-radius: 999px; background: ' + (st.inspect ? accent : '#C9C9C3'),
+      knob: 'position: absolute; top: 2px; left: ' + (st.inspect ? '18px' : '2px') + '; width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF',
+      cite: 'display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 6px; background: ' + accent + '; color: #FFFFFF; font-size: 12px; font-weight: 700; vertical-align: 2px',
+      stepDot: 'flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: #18181B; color: #FFFFFF; font-size: 13px; font-weight: 700'
+    };
+  }
+}
+</script>
+</body>
+</html>

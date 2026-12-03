@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Evals</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+body{margin:0;background:#F7F7F5}
+a{color:#2F5BEA}a:hover{color:#1E40AF}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F7F7F5; font-family: Inter, system-ui, sans-serif; color: #18181B">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 32px; background: #FFFFFF; border-bottom: 1px solid #E4E4E0">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <a href="Overview.dc.html" aria-label="Back to Project docs" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; color: #52525B">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+      </a>
+      <div style="display: flex; flex-direction: column">
+        <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">Evals</span>
+        <span style="font-size: 13px; color: #52525B">Project docs · a test set that tells you if a settings change helped</span>
+      </div>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      <button type="button" style="min-height: 44px; padding: 0 16px; border: 1px solid #D4D4CF; border-radius: 10px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ Add question</button>
+      <button type="button" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: {{accent}}; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Run all 10</button>
+    </div>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 24px 32px 48px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch">
+      <section style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 6px; padding: 20px; background: #FFFFFF; border: 1px solid #E4E4E0; border-radius: 14px">
+        <span style="font-size: 13px; color: #52525B">Latest score</span>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 44px; font-weight: 700">8 / 10</span>
+        <span style="font-size: 14px; color: #166534; font-weight: 600">+1 since you changed chunk size 1200 → 800</span>
+        <span style="font-size: 13px; color: #52525B">Right file retrieved: 9 / 10 · Avg time 2.2 s</span>
+      </section>
+      <section style="flex: 2 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 20px; background: #FFFFFF; border: 1px solid #E4E4E0; border-radius: 14px">
+        <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600">Run history</h2>
+        <sc-for list="{{runs}}" as="r" hint-placeholder-count="4">
+          <div style="display: flex; align-items: center; gap: 12px; font-size: 13px">
+            <span style="flex: 0 0 210px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.label}}</span>
+            <span style="flex: 1; height: 14px; border-radius: 4px; background: #F0F0EC; overflow: hidden"><span style="{{r.bar}}"></span></span>
+            <span style="width: 40px; text-align: right; font-family: 'JetBrains Mono', monospace; font-weight: 600">{{r.score}}</span>
+          </div>
+        </sc-for>
+      </section>
+    </div>
+
+    <section style="display: flex; flex-direction: column; gap: 12px; padding: 20px; background: #FFFFFF; border: 1px solid #E4E4E0; border-radius: 14px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px">
+        <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Questions</h2>
+        <button type="button" onClick="{{toggleFail}}" aria-pressed="{{failOnly}}" style="display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border: 1px solid #D4D4CF; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">
+          <span style="{{track}}"><span style="{{knob}}"></span></span>Failing only
+        </button>
+      </div>
+      <div style="overflow-x: auto">
+        <table style="width: 100%; min-width: 760px; border-collapse: collapse; font-size: 14px">
+          <thead>
+            <tr style="text-align: left; color: #52525B; font-size: 12px; letter-spacing: 0.04em">
+              <th style="padding: 8px 10px; border-bottom: 1px solid #E4E4E0">QUESTION</th>
+              <th style="padding: 8px 10px; border-bottom: 1px solid #E4E4E0">ANSWER SHOULD MENTION</th>
+              <th style="padding: 8px 10px; border-bottom: 1px solid #E4E4E0">EXPECTED FILE</th>
+              <th style="padding: 8px 10px; border-bottom: 1px solid #E4E4E0">RESULT</th>
+            </tr>
+          </thead>
+          <tbody>
+            <sc-for list="{{rows}}" as="q" hint-placeholder-count="6">
+              <tr>
+                <td style="padding: 12px 10px; border-bottom: 1px solid #F0F0EC">{{q.q}}</td>
+                <td style="padding: 12px 10px; border-bottom: 1px solid #F0F0EC; font-family: 'JetBrains Mono', monospace; font-size: 13px">{{q.must}}</td>
+                <td style="padding: 12px 10px; border-bottom: 1px solid #F0F0EC; font-family: 'JetBrains Mono', monospace; font-size: 13px">{{q.file}}</td>
+                <td style="padding: 12px 10px; border-bottom: 1px solid #F0F0EC">
+                  <span style="{{q.pill}}">{{q.result}}</span>
+                  <span style="display: block; margin-top: 4px; font-size: 12px; color: #52525B">{{q.why}}</span>
+                </td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 12px; padding: 20px; background: #FFFFFF; border: 1px solid #E4E4E0; border-radius: 14px">
+      <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px">
+        <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">From chat ratings</h2>
+        <span style="font-size: 14px; color: #52525B">42 ratings · 36 helpful · 6 not helpful</span>
+      </div>
+      <p style="margin: 0; font-size: 14px; color: #52525B">Answers marked not helpful in chat land here. Turn them into eval questions so they never regress.</p>
+      <sc-for list="{{feedback}}" as="f" hint-placeholder-count="3">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 14px; border: 1px solid #E4E4E0; border-radius: 10px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.7a2 2 0 0 0-2 1.7l-1.4 9A2 2 0 0 0 4.3 15z"></path><path d="M17 2h3v11h-3"></path></svg>
+          <span style="flex: 1 1 320px; min-width: 0; font-size: 14px">{{f.q}}</span>
+          <span style="font-size: 12px; color: #52525B">{{f.when}}</span>
+          <button type="button" style="min-height: 40px; padding: 0 14px; border: 1px solid #D4D4CF; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Add to eval set</button>
+        </div>
+      </sc-for>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2F5BEA","options":["#2F5BEA","#0F766E","#7C3AED","#C2410C"]},"$preview":{"width":1440,"height":1150}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { failOnly: false };
+  }
+  renderVals() {
+    var self = this;
+    var accent = this.props.accent ?? '#2F5BEA';
+    var failOnly = this.state.failOnly;
+    var runs = [
+      ['Run 1 · defaults', 5], ['Run 2 · search → hybrid', 6], ['Run 3 · chunk size 1200', 7], ['Run 4 · chunk size 800', 8]
+    ].map(function (r, i, arr) {
+      return { label: r[0], score: r[1] + '/10', bar: 'display: block; height: 100%; width: ' + r[1] * 10 + '%; background: ' + (i === arr.length - 1 ? accent : '#A1A19A') };
+    });
+    var pill = function (ok) { return 'display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; ' + (ok ? 'background: #DCFCE7; color: #166534' : 'background: #FEE2E2; color: #991B1B'); };
+    var rows = [
+      { q: 'How do we run database migrations locally?', must: 'db:migrate', file: 'setup/local-dev.md', ok: true, why: 'Mentioned · right file in top 5' },
+      { q: 'What port does the local database use?', must: '5432', file: 'setup/env-vars.md', ok: true, why: 'Mentioned · right file in top 5' },
+      { q: 'Why did we pick Postgres?', must: 'JSONB', file: 'adr/004-postgres.md', ok: true, why: 'Mentioned · right file in top 5' },
+      { q: 'How do I roll back a failed deploy?', must: 'deploy:rollback', file: 'runbooks/deploys.pdf', ok: false, why: 'Right file found, but answer left out the command' },
+      { q: 'Who approves production releases?', must: 'release manager', file: 'runbooks/deploys.pdf', ok: false, why: 'Right file not retrieved (best score 0.41)' },
+      { q: 'How do I reset my local database?', must: 'db:reset', file: 'setup/local-dev.md', ok: true, why: 'Mentioned · right file in top 5' }
+    ].filter(function (r) { return !failOnly || !r.ok; })
+     .map(function (r) { return Object.assign({}, r, { result: r.ok ? 'Pass' : 'Fail', pill: pill(r.ok) }); });
+    var feedback = [
+      { q: 'Which environments does the deploy script support?', when: 'Today' },
+      { q: 'What is the on-call escalation order?', when: 'Yesterday' },
+      { q: 'How long are database backups kept?', when: '3 days ago' }
+    ];
+    return {
+      accent: accent, runs: runs, rows: rows, feedback: feedback, failOnly: failOnly,
+      toggleFail: function () { self.setState({ failOnly: !self.state.failOnly }); },
+      track: 'position: relative; width: 36px; height: 20px; border-radius: 999px; background: ' + (failOnly ? accent : '#C9C9C3'),
+      knob: 'position: absolute; top: 2px; left: ' + (failOnly ? '18px' : '2px') + '; width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF'
+    };
+  }
+}
+</script>
+</body>
+</html>

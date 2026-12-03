@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Build a RAG</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+body{margin:0;background:#F7F7F5}
+a{color:#2F5BEA}a:hover{color:#1E40AF}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F7F7F5; font-family: Inter, system-ui, sans-serif; color: #18181B">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 32px; background: #FFFFFF; border-bottom: 1px solid #E4E4E0">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2F5BEA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><circle cx="12" cy="13" r="2.5"></circle></svg>
+      <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">FolderRAG</span>
+    </div>
+    <a href="Main.dc.html" style="color: #52525B; font-size: 14px; text-decoration: none">← Back to my RAGs</a>
+  </header>
+
+  <div style="max-width: 1440px; margin: 0 auto; padding: 24px 32px 48px; display: flex; flex-direction: column; gap: 20px">
+    <section aria-label="Build options" style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 24px; padding: 18px 20px; background: #FFFFFF; border: 1px solid #E4E4E0; border-radius: 14px">
+      <div style="display: flex; flex-direction: column; gap: 6px; flex: 1 1 240px">
+        <label for="ragname" style="font-size: 13px; font-weight: 600; color: #52525B">RAG name</label>
+        <input id="ragname" type="text" value="{{ragName}}" onChange="{{setName}}" style="min-height: 44px; padding: 0 12px; border: 1px solid #D4D4CF; border-radius: 8px; font: inherit; font-size: 15px">
+        <span style="font-size: 12px; color: #52525B; font-family: 'JetBrains Mono', monospace">localhost:3000/rag/{{slug}}</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; font-weight: 600; color: #52525B">Start from a preset</span>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <sc-for list="{{presets}}" as="p" hint-placeholder-count="3">
+            <button type="button" onClick="{{p.pick}}" aria-pressed="{{p.pressed}}" style="{{p.style}}">{{p.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+      <button type="button" onClick="{{toggleAdvanced}}" aria-pressed="{{advancedPressed}}" style="display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border: 1px solid #D4D4CF; border-radius: 10px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; color: #18181B; cursor: pointer">
+        <span style="{{switchTrack}}"><span style="{{switchKnob}}"></span></span>
+        Advanced settings
+      </button>
+      <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+        <button type="button" style="min-height: 44px; padding: 0 22px; border: 0; border-radius: 10px; background: {{accent}}; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Build RAG</button>
+        <span style="{{costStyle}}">{{costText}}</span>
+      </div>
+    </section>
+
+    <nav aria-label="Pipeline" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
+      <sc-for list="{{pipeline}}" as="s" hint-placeholder-count="7">
+        <button type="button" onClick="{{s.pick}}" style="{{s.style}}"><span style="opacity: 0.75; margin-right: 6px">{{s.num}}</span>{{s.label}}</button>
+        <sc-if value="{{s.notLast}}" hint-placeholder-val="{{ true }}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A1A19A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+        </sc-if>
+      </sc-for>
+    </nav>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+        <section style="display: flex; flex-direction: column; gap: 4px; padding: 22px 22px 8px; background: #FFFFFF; border: 1px solid #E4E4E0; border-radius: 14px">
+          <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700">{{sec.num}}. {{sec.label}}</h1>
+          <p style="margin: 0 0 12px; color: #52525B; font-size: 15px">{{sec.blurb}}</p>
+          <sc-for list="{{fields}}" as="f" hint-placeholder-count="4">
+            <div style="{{f.rowStyle}}">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+                <label for="{{f.id}}" style="font-size: 15px; font-weight: 600">{{f.label}}</label>
+                <div style="display: flex; align-items: center; gap: 8px">
+                  <sc-if value="{{f.isAdv}}" hint-placeholder-val="{{ false }}">
+                    <span style="padding: 2px 8px; border-radius: 999px; background: #F0F0EC; color: #52525B; font-size: 11px; font-weight: 600">ADVANCED</span>
+                  </sc-if>
+                  <button type="button" onClick="{{f.focus}}" aria-label="Explain {{f.label}}" style="{{f.infoStyle}}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>
+                  </button>
+                </div>
+              </div>
+              <sc-if value="{{f.isText}}" hint-placeholder-val="{{ true }}">
+                <input id="{{f.id}}" type="{{f.inputType}}" value="{{f.value}}" onChange="{{f.change}}" onFocus="{{f.focus}}" style="min-height: 44px; padding: 0 12px; border: 1px solid #D4D4CF; border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 14px; background: #FFFFFF">
+              </sc-if>
+              <sc-if value="{{f.isArea}}" hint-placeholder-val="{{ false }}">
+                <textarea id="{{f.id}}" rows="3" value="{{f.value}}" onChange="{{f.change}}" onFocus="{{f.focus}}" style="padding: 10px 12px; border: 1px solid #D4D4CF; border-radius: 8px; font: inherit; font-size: 14px; resize: vertical"></textarea>
+              </sc-if>
+              <sc-if value="{{f.isSelect}}" hint-placeholder-val="{{ false }}">
+                <select id="{{f.id}}" value="{{f.value}}" onChange="{{f.change}}" onFocus="{{f.focus}}" style="min-height: 44px; padding: 0 10px; border: 1px solid #D4D4CF; border-radius: 8px; font: inherit; font-size: 14px; background: #FFFFFF">
+                  <sc-for list="{{f.opts}}" as="o" hint-placeholder-count="3">
+                    <option value="{{o.v}}">{{o.v}}</option>
+                  </sc-for>
+                </select>
+              </sc-if>
+              <sc-if value="{{f.isRange}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; align-items: center; gap: 14px">
+                  <input id="{{f.id}}" type="range" min="{{f.min}}" max="{{f.max}}" step="{{f.step}}" value="{{f.value}}" onChange="{{f.change}}" onFocus="{{f.focus}}" style="flex: 1; accent-color: {{accent}}">
+                  <span style="min-width: 96px; text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 14px">{{f.valueLabel}}</span>
+                </div>
+              </sc-if>
+              <sc-if value="{{f.isToggle}}" hint-placeholder-val="{{ false }}">
+                <button id="{{f.id}}" type="button" onClick="{{f.flip}}" aria-pressed="{{f.on}}" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px 0 6px; border: 1px solid #D4D4CF; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">
+                  <span style="{{f.track}}"><span style="{{f.knob}}"></span></span>{{f.toggleLabel}}
+                </button>
+              </sc-if>
+              <span style="font-size: 13px; color: #52525B">{{f.hint}}</span>
+            </div>
+          </sc-for>
+          <sc-if value="{{hasHidden}}" hint-placeholder-val="{{ true }}">
+            <button type="button" onClick="{{toggleAdvanced}}" style="margin: 4px 0 14px; align-self: flex-start; min-height: 44px; padding: 0 14px; border: 1px dashed #D4D4CF; border-radius: 10px; background: transparent; color: #52525B; font: inherit; font-size: 14px; cursor: pointer">{{hiddenText}}</button>
+          </sc-if>
+        </section>
+
+        <section aria-label="Test query" style="display: flex; flex-direction: column; gap: 10px; padding: 20px 22px; background: #FFFFFF; border: 1px solid #E4E4E0; border-radius: 14px">
+          <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600">Try it before you build</h2>
+          <p style="margin: 0; color: #52525B; font-size: 14px">Type a question to see which chunks these settings would retrieve, and their scores. No LLM call, so it's instant.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px">
+            <label for="testq" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Test question</label>
+            <input id="testq" type="text" placeholder="e.g. How do I reset my password?" style="flex: 1 1 320px; min-height: 44px; padding: 0 12px; border: 1px solid #D4D4CF; border-radius: 8px; font: inherit; font-size: 14px">
+            <button type="button" style="min-height: 44px; padding: 0 18px; border: 1px solid #18181B; border-radius: 10px; background: #18181B; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Preview chunks</button>
+          </div>
+        </section>
+      </main>
+
+      <aside aria-label="Wiki" style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 22px; background: #FFFFFF; border: 1px solid #E4E4E0; border-radius: 14px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+          <span style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: {{accent}}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"></path><path d="M4 19V5M8 7h6"></path></svg>
+            WIKI
+          </span>
+          <span style="font-size: 12px; color: #52525B">Follows the field you're on</span>
+        </div>
+        <span style="align-self: flex-start; padding: 4px 10px; border-radius: 999px; background: #F0F0EC; color: #3F3F46; font-size: 12px; font-weight: 600">Stage {{sec.num}} of 7 · {{sec.label}}</span>
+        <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700">{{wiki.label}}</h2>
+        <p style="margin: 0; font-size: 16px; line-height: 1.55">{{wiki.s}}</p>
+        <div style="display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 10px; background: #F5F7FF">
+          <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.05em; color: #3A4FA8">THINK OF IT LIKE</span>
+          <p style="margin: 0; font-size: 15px; line-height: 1.5">{{wiki.a}}</p>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.05em; color: #52525B">WHAT CHANGING IT DOES</span>
+          <p style="margin: 0; font-size: 15px; line-height: 1.5">{{wiki.e}}</p>
+        </div>
+        <sc-if value="{{hasOpts}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+              <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.05em; color: #52525B">THE OPTIONS</span>
+              <span style="font-size: 12px; color: #52525B">{{optCount}}</span>
+            </div>
+            <sc-for list="{{wikiOpts}}" as="o" hint-placeholder-count="4">
+              <button type="button" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="{{o.style}}">
+                <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%">
+                  <span style="font-size: 15px; font-weight: 600">{{o.v}}</span>
+                  <sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}">
+                    <span style="padding: 2px 8px; border-radius: 999px; background: {{accent}}; color: #FFFFFF; font-size: 11px; font-weight: 700">SELECTED</span>
+                  </sc-if>
+                </span>
+                <span style="font-size: 14px; line-height: 1.45">{{o.s}}</span>
+                <span style="font-size: 13px; color: #52525B">Best for: {{o.best}}</span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.05em; color: #52525B">DEFAULT</span>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 14px">{{wiki.d}}</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.05em; color: #52525B">WHEN TO CHANGE IT</span>
+          <p style="margin: 0; font-size: 15px; line-height: 1.5">{{wiki.w}}</p>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 1px solid #E4E4E0; font-size: 14px">
+          <a href="Builder.dc.html">How a RAG works, start to finish →</a>
+          <a href="Builder.dc.html">Glossary: token, embedding, vector, LLM →</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2F5BEA","options":["#2F5BEA","#0F766E","#7C3AED","#C2410C"]},"$preview":{"width":1440,"height":1180}}'>
+var SECTIONS = [
+  { id: 'source', label: 'Source', blurb: 'Choose which files go in.' },
+  { id: 'parsing', label: 'Parsing', blurb: 'Turn each file into plain text.' },
+  { id: 'chunking', label: 'Chunking', blurb: 'Cut the text into small, searchable pieces.' },
+  { id: 'embeddings', label: 'Embeddings', blurb: 'Turn each piece into numbers that capture its meaning.' },
+  { id: 'store', label: 'Vector store', blurb: 'Save those numbers so they can be searched quickly.' },
+  { id: 'retrieval', label: 'Retrieval', blurb: 'Find the pieces that best match a question.' },
+  { id: 'generation', label: 'Generation', blurb: 'Have an LLM write the answer from those pieces.' }
+];
+var FIELDS = [
+  { sec: 'source', id: 'folder', label: 'Folder path', t: 'text', d: '~/Documents/notes', b: true, hint: 'Subfolders are included.',
+    w: { s: 'The folder whose files become this RAG’s knowledge. Everything inside it, including subfolders, is a candidate.', a: 'Handing a librarian one shelf of books. They can only answer from that shelf.', e: 'A different folder means a different RAG. A huge folder (like your whole home directory) makes indexing slow and answers noisy.', d: 'None (you pick it)', w: 'Pick the smallest folder that contains everything you want to ask about.' } },
+  { sec: 'source', id: 'include', label: 'Include patterns', t: 'text', d: '**/*.{md,txt,pdf,docx}', b: false, hint: 'Glob patterns, comma separated.',
+    w: { s: 'Which files to read, written as “glob” patterns. ** means any subfolder, * means anything.', a: 'A guest list at the door: only files that match get in.', e: 'Narrow patterns index faster and keep answers focused. Too narrow and you miss files.', d: '**/*.{md,txt,pdf,docx}', w: 'Add code extensions (js, ts, py) when indexing a code repo.' } },
+  { sec: 'source', id: 'exclude', label: 'Exclude patterns', t: 'text', d: 'node_modules/**, .git/**, dist/**', b: false, hint: 'Always skipped, even if included.',
+    w: { s: 'Patterns that are always skipped, even if they match the include list.', a: 'The “do not disturb” list.', e: 'Skipping junk like dependencies and build output keeps chunks relevant and indexing fast.', d: 'node_modules/**, .git/**, dist/**', w: 'Add anything generated or downloaded rather than written by you.' } },
+  { sec: 'source', id: 'maxSize', label: 'Max file size', t: 'range', d: 25, min: 1, max: 200, step: 1, unit: 'MB', b: false, hint: 'Bigger files are skipped.',
+    w: { s: 'Files larger than this are skipped.', a: 'A weight limit for luggage.', e: 'Higher lets in big PDFs but slows indexing. Lower protects you from accidental giant files like logs or data dumps.', d: '25 MB', w: 'Raise it for large books or manuals.' } },
+  { sec: 'source', id: 'gitignore', label: 'Respect .gitignore', t: 'toggle', d: true, b: false, hint: 'Skip files your .gitignore already ignores.',
+    w: { s: 'If the folder has a .gitignore file, skip whatever it ignores.', a: 'Reusing a “don’t touch” list you already wrote.', e: 'On: fewer junk files. Off: everything matching the include patterns is read.', d: 'On', w: 'Turn off only if ignored files are things you genuinely want to search.' } },
+  { sec: 'source', id: 'watch', label: 'Watch for changes', t: 'toggle', d: true, b: true, hint: 'Re-index files automatically when they change.',
+    w: { s: 'Keep watching the folder and re-index files when they are added, edited or deleted.', a: 'A librarian who notices new books arriving and shelves them.', e: 'On: always up to date, using a little CPU in the background. Off: you re-index by hand.', d: 'On', w: 'Turn off for folders that never change.' } },
+
+  { sec: 'parsing', id: 'pdfParser', label: 'PDF parser', t: 'select', d: 'unpdf', o: [
+    { v: 'unpdf', s: 'Modern and fast. Pulls plain text from most PDFs without fuss.', best: 'most PDFs (good default)' },
+    { v: 'pdf-parse', s: 'Older and very simple. Text only, and multi-column pages can come out scrambled.', best: 'simple single-column documents' },
+    { v: 'pdfjs (layout-aware)', s: 'Uses Mozilla’s PDF engine and keeps where text sits on the page, so columns and tables come out in reading order. Slower.', best: 'papers, reports and tables' }
+  ], b: false, hint: 'The library that reads PDFs.',
+    w: { s: 'The library that pulls text out of PDF files.', a: 'Different translators for the same book.', e: 'Some handle tables and multi-column layouts better, others are faster.', d: 'unpdf', w: 'Switch if a PDF’s text comes out jumbled.' } },
+  { sec: 'parsing', id: 'ocr', label: 'OCR for scanned files', t: 'toggle', d: false, b: true, hint: 'Reads text from images of pages.',
+    w: { s: 'OCR (optical character recognition) reads text from images. Scanned PDFs are just pictures of pages, so without OCR they contain no text at all.', a: 'Someone retyping a photocopy.', e: 'On: scanned documents become searchable, but indexing gets much slower.', d: 'Off', w: 'Turn on when a file shows “0 chunks” or “no text layer”.' } },
+  { sec: 'parsing', id: 'pageNumbers', label: 'Keep page numbers', t: 'toggle', d: true, b: true, hint: 'Lets answers cite exact pages.',
+    w: { s: 'Remember which page each piece of text came from.', a: 'Writing the page number on every note you take.', e: 'Lets answers cite “report.pdf, p. 12”. Costs almost nothing.', d: 'On', w: 'Leave it on.' } },
+  { sec: 'parsing', id: 'stripHeaders', label: 'Strip headers & footers', t: 'toggle', d: true, b: false, hint: 'Removes text repeated on every page.',
+    w: { s: 'Remove text that repeats on every page, like headers, footers and page numbers.', a: 'Ignoring the letterhead on every page of a long letter.', e: 'Cleaner chunks and better search. It rarely removes anything useful.', d: 'On', w: 'Turn off if headers carry meaning, such as chapter names.' } },
+
+  { sec: 'chunking', id: 'strategy', label: 'Chunking strategy', t: 'select', d: 'Recursive', o: [
+    { v: 'Recursive', s: 'Tries to cut at paragraph breaks. If a piece is still too big, cuts at sentences, then words. Natural units stay together.', best: 'almost any text (good default)' },
+    { v: 'Fixed size', s: 'Cuts every N tokens no matter what. Simple and predictable, but can split a sentence in half.', best: 'logs and uniform data' },
+    { v: 'Markdown headings', s: 'Cuts at # and ## headings, so each chunk is one whole section and keeps its title.', best: 'notes, docs and READMEs' },
+    { v: 'Semantic', s: 'Embeds every sentence and cuts where the meaning shifts. Best topic boundaries, but indexing is slower.', best: 'long essays and transcripts with no headings' }
+  ], b: true, hint: 'How documents are cut into pieces.',
+    w: { s: 'How documents are cut into small pieces called chunks. The RAG searches chunks, not whole files.', a: 'Cutting a book into index cards: by fixed length, by paragraph, or by chapter heading.', e: 'Recursive splits on paragraphs, then sentences, and is a good default. Markdown headings keeps each section whole. Semantic cuts where the topic changes, which is smarter but slower.', d: 'Recursive', w: 'Use Markdown headings for notes and docs with clear headings.' } },
+  { sec: 'chunking', id: 'chunkSize', label: 'Chunk size', t: 'range', d: 800, min: 100, max: 3000, step: 50, unit: 'tokens', b: true, hint: '1 token ≈ ¾ of a word.',
+    w: { s: 'How big each piece is, measured in tokens. A token is roughly three quarters of a word.', a: 'The size of each index card.', e: 'Bigger: more context per card, but matches get fuzzier. Smaller: sharper matches, but a card may lose the context around it.', d: '800 tokens', w: 'Go smaller for FAQs and short notes, bigger for long prose or legal text.' } },
+  { sec: 'chunking', id: 'overlap', label: 'Chunk overlap', t: 'range', d: 100, min: 0, max: 500, step: 10, unit: 'tokens', b: true, hint: 'Text shared between neighbouring chunks.',
+    w: { s: 'How many tokens each chunk repeats from the end of the previous one.', a: 'Copying the last sentence of one card onto the top of the next.', e: 'More overlap keeps ideas that span a cut together, but stores more duplicate text.', d: '100 tokens (about 12% of chunk size)', w: 'Raise it if answers seem to miss half of an explanation.' } },
+  { sec: 'chunking', id: 'separators', label: 'Separators', t: 'text', d: 'blank line, newline, ". ", space', b: false, hint: 'Preferred places to cut, in order.',
+    w: { s: 'The places the splitter prefers to cut, tried in order.', a: 'Cut at chapter breaks first, then paragraphs, then sentences.', e: 'Good separators avoid cutting in the middle of a sentence.', d: 'blank line, newline, ". ", space', w: 'Add code-specific ones (like a new function) when indexing code.' } },
+
+  { sec: 'embeddings', id: 'embProvider', label: 'Embedding provider', t: 'select', d: 'Ollama (free, local)', o: [
+    { v: 'Ollama (free, local)', s: 'Runs on your own machine. Free, private, works offline.', best: 'private files and zero cost' },
+    { v: 'OpenAI', s: 'Strong, cheap cloud embeddings. Needs an API key, and your text is sent to OpenAI.', best: 'better quality on a small budget' },
+    { v: 'Voyage', s: 'Top retrieval quality, with special models for code, law and finance. Paid.', best: 'maximum accuracy' },
+    { v: 'Gemini', s: 'Google’s embeddings, with a free tier. Needs an API key.', best: 'trying cloud quality for free' }
+  ], b: true, hint: 'Who turns text into vectors.',
+    w: { s: 'Who creates the embeddings. An embedding is a list of numbers that captures what a piece of text means, so similar ideas get similar numbers.', a: 'Giving every index card GPS coordinates on a “map of meaning”. Related cards land near each other.', e: 'Ollama is free and runs on your machine. Cloud providers can be more accurate, but cost money and send your text to them.', d: 'Ollama (free, local)', w: 'Stay local for private files.' } },
+  { sec: 'embeddings', id: 'embModel', label: 'Embedding model', t: 'select', d: 'nomic-embed-text', o: [
+    { v: 'nomic-embed-text', s: '768 numbers per chunk. A solid all-rounder that runs well on most laptops.', best: 'most folders (good default)' },
+    { v: 'mxbai-embed-large', s: '1024 numbers per chunk. Higher quality, but larger and slower to index.', best: 'when accuracy matters more than speed' },
+    { v: 'all-minilm', s: '384 numbers per chunk. Tiny and very fast, with lower quality.', best: 'older or low-memory machines' }
+  ], b: true, hint: 'Locked after the first build.',
+    w: { s: 'The specific model that creates the embeddings.', a: 'Which mapmaker draws the map of meaning.', e: 'Changing it later means re-indexing everything, because maps from different mapmakers don’t line up.', d: 'nomic-embed-text', w: 'Decide once when you create the RAG. Try mxbai-embed-large for higher quality.' } },
+  { sec: 'embeddings', id: 'dims', label: 'Dimensions', t: 'number', d: 768, b: false, hint: 'Filled in from the model.',
+    w: { s: 'How many numbers each embedding has. The model decides this.', a: 'How precise the coordinates are.', e: 'More dimensions capture finer meaning but take more storage. It must match the model.', d: '768 (set automatically)', w: 'Rarely. It’s filled in for you.' } },
+  { sec: 'embeddings', id: 'batch', label: 'Batch size', t: 'range', d: 32, min: 1, max: 256, step: 1, unit: 'chunks', b: false, hint: 'Chunks embedded per request.',
+    w: { s: 'How many chunks are sent to the embedding model at once.', a: 'Carrying 32 boxes per trip instead of one.', e: 'Bigger batches index faster but use more memory.', d: '32', w: 'Lower it if indexing crashes on a small machine.' } },
+  { sec: 'embeddings', id: 'normalize', label: 'Normalize vectors', t: 'toggle', d: true, b: false, hint: 'Compare meaning by direction only.',
+    w: { s: 'Scale every embedding to the same length so only its direction (its meaning) matters.', a: 'Comparing compass directions, not distances walked.', e: 'Makes similarity scores consistent and comparable.', d: 'On', w: 'Leave it on.' } },
+
+  { sec: 'store', id: 'metric', label: 'Distance metric', t: 'select', d: 'Cosine', o: [
+    { v: 'Cosine', s: 'Compares the angle between two vectors and ignores their length. The standard for text.', best: 'text (good default)' },
+    { v: 'Dot product', s: 'Angle and length together. Identical to cosine when vectors are normalized, and slightly faster.', best: 'models that recommend it' },
+    { v: 'Euclidean (L2)', s: 'Straight-line distance between the tips of two vectors. Smaller means closer.', best: 'some image and older models' }
+  ], b: false, hint: 'How closeness is measured.',
+    w: { s: 'The maths used to decide how close two embeddings are.', a: 'Measuring by the angle between two arrows (cosine) or the straight-line gap between their tips (L2).', e: 'Cosine is the standard for text. Use what your embedding model recommends.', d: 'Cosine', w: 'Almost never.' } },
+  { sec: 'store', id: 'index', label: 'Index type', t: 'select', d: 'Flat (exact)', o: [
+    { v: 'Flat (exact)', s: 'Compares your question with every single chunk. Always exact; fast enough up to about 100k chunks.', best: 'personal folders (good default)' },
+    { v: 'IVF-PQ (approximate)', s: 'Groups vectors into clusters and compresses them, then only searches the closest clusters. Small and fast, may miss a few matches.', best: 'millions of chunks, limited memory' },
+    { v: 'HNSW (approximate)', s: 'Builds a web of “neighbour” links and hops through it toward the answer. Very fast and accurate, but uses more memory.', best: 'large folders needing speed' }
+  ], b: false, hint: 'How vectors are organised for search.',
+    w: { s: 'How the vectors are organised so they can be searched.', a: 'Checking every card one by one (exact) versus jumping to the right drawer first (approximate).', e: 'Flat is exact and fast enough up to about 100k chunks. Approximate indexes are far faster on huge collections but can miss a few matches.', d: 'Flat (exact)', w: 'Only for very large folders.' } },
+
+  { sec: 'retrieval', id: 'topK', label: 'Top-k', t: 'range', d: 5, min: 1, max: 20, step: 1, unit: 'chunks', b: true, hint: 'Chunks given to the LLM per question.',
+    w: { s: 'How many chunks are fetched and handed to the LLM for each question.', a: 'How many index cards you pull out before answering.', e: 'More: better coverage, but slower and more distracting noise. Fewer: focused, but may miss facts.', d: '5', w: 'Raise it for broad questions or summaries.' } },
+  { sec: 'retrieval', id: 'threshold', label: 'Similarity threshold', t: 'range', d: 0.3, min: 0, max: 1, step: 0.05, unit: '', b: false, hint: 'Minimum score to be used.',
+    w: { s: 'The minimum similarity score (0 to 1) a chunk needs before it is used.', a: 'Ignoring cards that are only vaguely related.', e: 'Higher drops weak matches and may return nothing. Lower lets more in.', d: '0.30', w: 'Raise it if answers pull in irrelevant text.' } },
+  { sec: 'retrieval', id: 'mode', label: 'Search mode', t: 'select', d: 'Hybrid', o: [
+    { v: 'Hybrid', s: 'Runs both searches and merges the scores, so you get paraphrases and exact matches.', best: 'almost everything (good default)' },
+    { v: 'Vector (meaning)', s: 'Finds chunks with similar meaning even if the words differ. Can miss exact codes and names.', best: 'natural-language questions' },
+    { v: 'Keyword (BM25)', s: 'Finds exact words, giving rare words more weight. Misses synonyms.', best: 'IDs, error codes, function names' }
+  ], b: true, hint: 'Match by meaning, exact words, or both.',
+    w: { s: 'How chunks are found. Vector search matches meaning, keyword search (BM25) matches exact words, and hybrid does both.', a: 'Asking a friend who understands what you mean (vector) versus pressing Ctrl+F (keyword).', e: 'Hybrid catches both paraphrases and exact names, codes and IDs.', d: 'Hybrid', w: 'Keyword-only can suit logs or code identifiers.' } },
+  { sec: 'retrieval', id: 'hybridWeight', label: 'Hybrid weight', t: 'range', d: 0.7, min: 0, max: 1, step: 0.05, unit: '', b: false, hint: '1 = all meaning, 0 = all keywords.',
+    w: { s: 'In hybrid mode, the balance between meaning and exact words. 1 is all vector, 0 is all keyword.', a: 'A mixing slider between two sources.', e: 'Higher favours meaning; lower favours exact terms.', d: '0.7', w: 'Lower it if exact names keep getting missed.' } },
+  { sec: 'retrieval', id: 'mmr', label: 'MMR (diversity)', t: 'toggle', d: false, b: false, hint: 'Avoid near-duplicate chunks.',
+    w: { s: 'MMR (Maximal Marginal Relevance) picks chunks that are relevant but not near-copies of each other.', a: 'Calling five different witnesses instead of five who all saw the same thing.', e: 'More variety in what the LLM sees, at a small cost in top relevance.', d: 'Off', w: 'Turn on when your folder has lots of repeated content.' } },
+  { sec: 'retrieval', id: 'reranker', label: 'Re-ranker', t: 'toggle', d: false, b: false, hint: 'A second pass that re-orders results.',
+    w: { s: 'A second model that re-reads the fetched chunks and re-orders them by how well they answer the question.', a: 'A specialist double-checking the librarian’s picks.', e: 'Noticeably better answers, with a little extra time per question.', d: 'Off', w: 'Turn on once the basics work and you want more accuracy.' } },
+
+  { sec: 'generation', id: 'llmProvider', label: 'LLM provider', t: 'select', d: 'Ollama (free, local)', o: [
+    { v: 'Ollama (free, local)', s: 'Runs open models on your machine. Free and private; speed depends on your RAM and GPU.', best: 'privacy and zero cost' },
+    { v: 'OpenAI', s: 'GPT models in the cloud. Needs an API key; pay per token.', best: 'strong general answers' },
+    { v: 'Anthropic', s: 'Claude models in the cloud. Good at following instructions and reading long context. Needs an API key.', best: 'careful, well-cited answers' },
+    { v: 'Gemini', s: 'Google’s models, with very large context windows and a free tier.', best: 'huge context on a budget' },
+    { v: 'Groq', s: 'Runs open models extremely fast in the cloud. Has a free tier.', best: 'speed' },
+    { v: 'OpenRouter', s: 'One API key that reaches hundreds of models from many providers.', best: 'trying lots of models' }
+  ], b: true, hint: 'Switchable any time, no re-indexing.',
+    w: { s: 'Who runs the LLM (large language model) that writes the answer from the retrieved chunks.', a: 'The writer who reads the index cards and answers you.', e: 'Ollama is free and private but limited by your hardware. Cloud providers have stronger models, need an API key and charge per use.', d: 'Ollama (free, local)', w: 'Any time. Switching needs no re-indexing.' } },
+  { sec: 'generation', id: 'llmModel', label: 'Model', t: 'select', d: 'llama3.1:8b', o: [
+    { v: 'llama3.1:8b', s: 'Meta’s all-rounder. Needs about 5 GB of RAM.', best: 'most questions (good default)' },
+    { v: 'qwen2.5:7b', s: 'Strong at reasoning and non-English languages. About 5 GB of RAM.', best: 'multilingual folders' },
+    { v: 'mistral:7b', s: 'Fast and light, a little weaker at reasoning.', best: 'slower machines' }
+  ], b: true, hint: 'Listed from what Ollama has installed.',
+    w: { s: 'The specific chat model.', a: 'Which writer you hire.', e: 'Bigger models reason better but are slower, and on Ollama they need more RAM.', d: 'llama3.1:8b', w: 'Try a larger model if answers feel shallow.' } },
+  { sec: 'generation', id: 'temperature', label: 'Temperature', t: 'range', d: 0.2, min: 0, max: 2, step: 0.1, unit: '', b: true, hint: 'Low = factual, high = creative.',
+    w: { s: 'How random the wording is. 0 is the most predictable; higher is more creative.', a: 'A dial from “by the book” to “improvise”.', e: 'Low keeps answers stuck to your documents. High can make the model invent things (hallucinate).', d: '0.2', w: 'Keep it low for facts; raise it only for brainstorming.' } },
+  { sec: 'generation', id: 'topP', label: 'Top-p', t: 'range', d: 1, min: 0, max: 1, step: 0.05, unit: '', b: false, hint: 'Another randomness control.',
+    w: { s: 'Another randomness control: the model only picks from the most likely next words whose chances add up to this value.', a: 'Only considering the top few candidate words.', e: 'Lower gives safer wording. Usually tune temperature or top-p, not both.', d: '1.0', w: 'Leave it alone unless experimenting.' } },
+  { sec: 'generation', id: 'maxTokens', label: 'Max answer length', t: 'number', d: 1024, b: false, hint: 'In tokens.',
+    w: { s: 'The longest answer the model may write, in tokens.', a: 'A word limit on an essay.', e: 'Too low cuts answers off mid-sentence. Higher costs more on paid providers.', d: '1024', w: 'Raise it for long summaries.' } },
+  { sec: 'generation', id: 'systemPrompt', label: 'System prompt', t: 'area', d: 'Answer only from the provided context. If the answer is not there, say you don’t know. Cite sources.', b: true, hint: 'Standing instructions for every answer.',
+    w: { s: 'Instructions the LLM reads before every question.', a: 'The brief you give a new assistant on their first day.', e: 'Shapes tone, format and honesty, for example telling it to admit when the documents don’t contain the answer.', d: 'Answer only from the provided context…', w: 'Edit it to set tone, format or language.' } },
+  { sec: 'generation', id: 'citations', label: 'Citation style', t: 'select', d: 'Inline [1]', o: [
+    { v: 'Inline [1]', s: 'Numbered markers right after each claim, with the files listed underneath.', best: 'checking every fact (good default)' },
+    { v: 'Footnotes', s: 'A plain answer, with all sources listed at the end.', best: 'cleaner reading' },
+    { v: 'Off', s: 'No sources shown.', best: 'casual chatting' }
+  ], b: false, hint: 'How sources appear in answers.',
+    w: { s: 'How sources are shown in answers.', a: 'Footnotes in an essay.', e: 'Inline markers make it easy to check every claim against the file it came from.', d: 'Inline [1]', w: 'Turn off only for casual use.' } },
+  { sec: 'generation', id: 'memory', label: 'Chat memory', t: 'range', d: 6, min: 0, max: 30, step: 1, unit: 'messages', b: false, hint: 'Past messages sent with each question.',
+    w: { s: 'How many earlier messages are sent along with each new question.', a: 'How much of the conversation the writer remembers.', e: 'More lets you ask follow-ups like “what about the second one?”, but uses more of the model’s context window (how much text it can read at once).', d: '6 messages', w: 'Raise it for long back-and-forth sessions.' } }
+];
+var PRESETS = [
+  { id: 'beginner', label: 'Beginner', vals: {} },
+  { id: 'code', label: 'Code repos', vals: { include: '**/*.{js,ts,py,go,md}', strategy: 'Recursive', chunkSize: 600, overlap: 80, mode: 'Hybrid', hybridWeight: 0.5, temperature: 0.1 } },
+  { id: 'pdfs', label: 'Long PDFs', vals: { maxSize: 100, ocr: true, pageNumbers: true, chunkSize: 1200, overlap: 200, topK: 8, reranker: true } }
+];
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { section: 'chunking', field: 'strategy', advanced: false, preset: 'beginner', vals: {}, name: 'Personal notes' };
+  }
+  renderVals() {
+    var self = this;
+    var accent = this.props.accent ?? '#2F5BEA';
+    var st = this.state;
+    var secIdx = SECTIONS.findIndex(function (s) { return s.id === st.section; });
+    var sec = SECTIONS[secIdx];
+    var goSection = function (id) {
+      var first = FIELDS.find(function (f) { return f.sec === id && (st.advanced || f.b); }) || FIELDS.find(function (f) { return f.sec === id; });
+      self.setState({ section: id, field: first.id });
+    };
+    var pipeline = SECTIONS.map(function (s, i) {
+      var active = s.id === st.section;
+      return {
+        label: s.label, num: i + 1, notLast: i < SECTIONS.length - 1,
+        pick: function () { goSection(s.id); },
+        style: 'min-height: 44px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; ' +
+          (active ? 'border: 1px solid ' + accent + '; background: ' + accent + '; color: #FFFFFF' : 'border: 1px solid #E4E4E0; background: #FFFFFF; color: #3F3F46')
+      };
+    });
+    var all = FIELDS.filter(function (f) { return f.sec === st.section; });
+    var visible = all.filter(function (f) { return st.advanced || f.b; });
+    var hidden = all.length - visible.length;
+    var getVal = function (f) { return st.vals[f.id] !== undefined ? st.vals[f.id] : f.d; };
+    var setVal = function (id, v) { var n = Object.assign({}, st.vals); n[id] = v; self.setState({ vals: n, field: id }); };
+    var fields = visible.map(function (f) {
+      var v = getVal(f);
+      var focused = f.id === st.field;
+      var selOpt = (f.o || []).find(function (x) { return x.v === v; });
+      return {
+        id: f.id, label: f.label, hint: selOpt ? selOpt.s : f.hint, isAdv: !f.b,
+        isText: f.t === 'text' || f.t === 'number', isArea: f.t === 'area', isSelect: f.t === 'select', isRange: f.t === 'range', isToggle: f.t === 'toggle',
+        inputType: f.t === 'number' ? 'number' : 'text',
+        value: v, min: f.min, max: f.max, step: f.step,
+        valueLabel: (f.step && f.step < 1 ? Number(v).toFixed(2) : v) + (f.unit ? ' ' + f.unit : ''),
+        opts: (f.o || []).map(function (x) { return { v: x.v }; }),
+        on: !!v, toggleLabel: v ? 'On' : 'Off',
+        track: 'position: relative; width: 36px; height: 20px; border-radius: 999px; background: ' + (v ? accent : '#C9C9C3'),
+        knob: 'position: absolute; top: 2px; left: ' + (v ? '18px' : '2px') + '; width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF',
+        change: function (e) { var raw = e.target.value; setVal(f.id, (f.t === 'range' || f.t === 'number') ? Number(raw) : raw); },
+        flip: function () { setVal(f.id, !getVal(f)); },
+        focus: function () { if (self.state.field !== f.id) self.setState({ field: f.id }); },
+        rowStyle: 'display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; margin: 0 -8px 10px; border-radius: 10px; ' +
+          (focused ? 'background: #F5F7FF; box-shadow: inset 3px 0 0 ' + accent : 'background: transparent'),
+        infoStyle: 'display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: 8px; cursor: pointer; ' +
+          (focused ? 'background: ' + accent + '; color: #FFFFFF' : 'background: #F0F0EC; color: #52525B')
+      };
+    });
+    var cur = FIELDS.find(function (f) { return f.id === st.field; }) || visible[0];
+    var wiki = Object.assign({ label: cur.label }, cur.w);
+    var curVal = getVal(cur);
+    var wikiOpts = (cur.o || []).map(function (o) {
+      var on = o.v === curVal;
+      return {
+        v: o.v, s: o.s, best: o.best, on: on,
+        pick: function () { setVal(cur.id, o.v); },
+        style: 'display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 12px 14px; border-radius: 10px; text-align: left; font: inherit; color: #18181B; cursor: pointer; ' +
+          (on ? 'border: 2px solid ' + accent + '; background: #F5F7FF' : 'border: 1px solid #E4E4E0; background: #FFFFFF')
+      };
+    });
+    var presets = PRESETS.map(function (p) {
+      var on = p.id === st.preset;
+      return {
+        label: p.label, pressed: on,
+        pick: function () { self.setState({ preset: p.id, vals: Object.assign({}, p.vals) }); },
+        style: 'min-height: 44px; padding: 0 16px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; ' +
+          (on ? 'border: 1px solid #18181B; background: #18181B; color: #FFFFFF' : 'border: 1px solid #D4D4CF; background: #FFFFFF; color: #18181B')
+      };
+    });
+    var slug = (st.name || 'my-rag').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    return {
+      accent: accent, pipeline: pipeline, fields: fields, wiki: wiki, presets: presets,
+      wikiOpts: wikiOpts, hasOpts: wikiOpts.length > 0,
+      costText: (function () {
+        var p = st.vals.embProvider || 'Ollama (free, local)';
+        if (p.indexOf('Ollama') === 0) return 'Indexing cost: free (runs on your machine)';
+        var rate = { 'OpenAI': 0.02, 'Voyage': 0.06, 'Gemini': 0.0 }[p];
+        return rate === 0 ? 'About 2.1M tokens · within Gemini’s free tier' : 'Estimated: about 2.1M tokens ≈ $' + (2.1 * rate).toFixed(2) + ' with ' + p;
+      })(),
+      costStyle: 'font-size: 12px; color: ' + ((st.vals.embProvider || 'Ollama').indexOf('Ollama') === 0 ? '#166534' : '#92400E'),
+      optCount: wikiOpts.length + ' options · click one to choose it',
+      sec: { num: secIdx + 1, label: sec.label, blurb: sec.blurb },
+      hasHidden: hidden > 0 && !st.advanced,
+      hiddenText: hidden + ' advanced setting' + (hidden === 1 ? '' : 's') + ' hidden here. Show them',
+      advancedPressed: st.advanced,
+      toggleAdvanced: function () { self.setState({ advanced: !self.state.advanced }); },
+      switchTrack: 'position: relative; width: 36px; height: 20px; border-radius: 999px; background: ' + (st.advanced ? accent : '#C9C9C3'),
+      switchKnob: 'position: absolute; top: 2px; left: ' + (st.advanced ? '18px' : '2px') + '; width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF',
+      ragName: st.name, slug: slug,
+      setName: function (e) { self.setState({ name: e.target.value }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

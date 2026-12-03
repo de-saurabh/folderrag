@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Project docs – overview</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+body{margin:0;background:#F7F7F5}
+a{color:#2F5BEA}a:hover{color:#1E40AF}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F7F7F5; font-family: Inter, system-ui, sans-serif; color: #18181B">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 32px; background: #FFFFFF; border-bottom: 1px solid #E4E4E0">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2F5BEA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><circle cx="12" cy="13" r="2.5"></circle></svg>
+      <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">FolderRAG</span>
+    </div>
+    <a href="Main.dc.html" style="color: #52525B; font-size: 14px; text-decoration: none">← Back to my RAGs</a>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 32px 32px 64px; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 700">Project docs</h1>
+          <span style="padding: 4px 10px; border-radius: 999px; background: #DCFCE7; color: #166534; font-size: 12px; font-weight: 600">Ready</span>
+        </div>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #52525B">localhost:3000/rag/project-docs</span>
+      </div>
+      <nav aria-label="RAG tools" style="display: flex; flex-wrap: wrap; gap: 8px">
+        <a href="Chat.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; background: {{accent}}; color: #FFFFFF; font-weight: 600; font-size: 14px; text-decoration: none">Open chat</a>
+        <a href="Explore.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #D4D4CF; background: #FFFFFF; color: #18181B; font-weight: 600; font-size: 14px; text-decoration: none">Explore index</a>
+        <a href="Evals.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #D4D4CF; background: #FFFFFF; color: #18181B; font-weight: 600; font-size: 14px; text-decoration: none">Evals</a>
+        <a href="Compare.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #D4D4CF; background: #FFFFFF; color: #18181B; font-weight: 600; font-size: 14px; text-decoration: none">Compare</a>
+        <a href="Builder.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #D4D4CF; background: #FFFFFF; color: #18181B; font-weight: 600; font-size: 14px; text-decoration: none">Edit settings</a>
+      </nav>
+    </div>
+
+    <section aria-label="Index stats" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px">
+      <sc-for list="{{stats}}" as="s" hint-placeholder-count="8">
+        <div style="display: flex; flex-direction: column; gap: 4px; padding: 16px; background: #FFFFFF; border: 1px solid #E4E4E0; border-radius: 12px">
+          <span style="font-size: 13px; color: #52525B">{{s.label}}</span>
+          <span style="{{s.valStyle}}">{{s.value}}</span>
+          <span style="font-size: 12px; color: #52525B">{{s.sub}}</span>
+        </div>
+      </sc-for>
+    </section>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <section style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 20px; background: #FFFFFF; border: 1px solid #E4E4E0; border-radius: 14px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Folders</h2>
+          <button type="button" style="min-height: 40px; padding: 0 14px; border: 1px solid #D4D4CF; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ Add folder</button>
+        </div>
+        <p style="margin: 0; font-size: 14px; color: #52525B">One RAG can learn from several folders. Each keeps its own include and exclude rules.</p>
+        <sc-for list="{{folders}}" as="f" hint-placeholder-count="2">
+          <div style="display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid #E4E4E0; border-radius: 10px">
+            <span style="{{f.dot}}"></span>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px">{{f.path}}</span>
+              <span style="font-size: 12px; color: #52525B">{{f.meta}}</span>
+            </div>
+            <button type="button" aria-label="Remove folder" style="width: 40px; height: 40px; border: 0; border-radius: 8px; background: #F0F0EC; color: #52525B; cursor: pointer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+            </button>
+          </div>
+        </sc-for>
+        <a href="Explore.dc.html" style="font-size: 14px">3 files failed to index. See why →</a>
+      </section>
+
+      <section style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 20px; background: #FFFFFF; border: 1px solid #E4E4E0; border-radius: 14px">
+        <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Sharing &amp; access</h2>
+        <button type="button" onClick="{{togglePw}}" aria-pressed="{{pw}}" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0; border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 600; color: #18181B; cursor: pointer; text-align: left">
+          <span style="{{pwTrack}}"><span style="{{pwKnob}}"></span></span>
+          Require a password to open this RAG's URL
+        </button>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.05em; color: #52525B">SHARE LINKS</span>
+          <sc-for list="{{links}}" as="l" hint-placeholder-count="2">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; border-radius: 10px; background: #F7F7F5">
+              <span style="flex: 1 1 220px; min-width: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{l.url}}</span>
+              <span style="font-size: 12px; color: #52525B">{{l.meta}}</span>
+              <button type="button" style="min-height: 36px; padding: 0 12px; border: 1px solid #FCA5A5; border-radius: 8px; background: #FFFFFF; color: #B91C1C; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Revoke</button>
+            </div>
+          </sc-for>
+          <button type="button" style="align-self: flex-start; min-height: 40px; padding: 0 14px; border: 1px solid #D4D4CF; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ Create share link</button>
+        </div>
+      </section>
+    </div>
+
+    <section style="display: flex; flex-direction: column; gap: 14px; padding: 20px; background: #FFFFFF; border: 1px solid #E4E4E0; border-radius: 14px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Connect other apps</h2>
+        <p style="margin: 0; font-size: 14px; color: #52525B">Use this RAG from scripts, from AI tools like Claude or Cursor, or inside any website.</p>
+      </div>
+      <div role="tablist" aria-label="Connection type" style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+          <button type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button>
+        </sc-for>
+      </div>
+      <p style="margin: 0; font-size: 14px; line-height: 1.5">{{tab.desc}}</p>
+      <div style="position: relative">
+        <pre style="margin: 0; padding: 16px 18px; border-radius: 10px; background: #18181B; color: #F4F4F5; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.6; overflow-x: auto; white-space: pre">{{tab.code}}</pre>
+        <button type="button" style="position: absolute; top: 10px; right: 10px; min-height: 36px; padding: 0 12px; border: 1px solid #3F3F46; border-radius: 8px; background: #27272A; color: #F4F4F5; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Copy</button>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 20px; background: #FFFFFF; border: 1px solid #E4E4E0; border-radius: 14px">
+      <div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 4px">
+        <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Config</h2>
+        <p style="margin: 0; font-size: 14px; color: #52525B">Every setting as one JSON file. Share it, keep it in git, or import someone else's preset.</p>
+      </div>
+      <button type="button" style="min-height: 44px; padding: 0 16px; border: 1px solid #D4D4CF; border-radius: 10px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Export config</button>
+      <button type="button" style="min-height: 44px; padding: 0 16px; border: 1px solid #D4D4CF; border-radius: 10px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Import config</button>
+      <button type="button" style="min-height: 44px; padding: 0 16px; border: 1px solid #D4D4CF; border-radius: 10px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Duplicate</button>
+      <button type="button" style="min-height: 44px; padding: 0 16px; border: 1px solid #FCA5A5; border-radius: 10px; background: #FFFFFF; color: #B91C1C; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Delete RAG</button>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2F5BEA","options":["#2F5BEA","#0F766E","#7C3AED","#C2410C"]},"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'mcp', pw: true };
+  }
+  renderVals() {
+    var self = this;
+    var accent = this.props.accent ?? '#2F5BEA';
+    var st = this.state;
+    var big = 'font-family: Space Grotesk, sans-serif; font-size: 26px; font-weight: 700; color: ';
+    var stats = [
+      { label: 'Files', value: '210', sub: 'in 2 folders' },
+      { label: 'Chunks', value: '6,904', sub: 'avg 742 tokens' },
+      { label: 'Failed files', value: '3', sub: 'scanned PDFs, no OCR', bad: true },
+      { label: 'Index size', value: '48 MB', sub: 'on disk' },
+      { label: 'Last indexed', value: '12 min ago', sub: 'watching for changes' },
+      { label: 'Indexing time', value: '4m 12s', sub: 'full build' },
+      { label: 'Helpful answers', value: '86%', sub: '42 ratings in chat' },
+      { label: 'Eval score', value: '8 / 10', sub: 'last run today' }
+    ].map(function (s) { return Object.assign({}, s, { valStyle: big + (s.bad ? '#B91C1C' : '#18181B') }); });
+    var folders = [
+      { path: '~/work/project/docs', meta: '182 files · **/*.{md,pdf}', c: accent },
+      { path: '~/work/project/adr', meta: '28 files · **/*.md', c: '#C2410C' }
+    ].map(function (f) { return Object.assign({}, f, { dot: 'flex: none; width: 12px; height: 12px; border-radius: 3px; background: ' + f.c }); });
+    var links = [
+      { url: 'localhost:3000/s/7f3k9q', meta: 'Expires in 7 days · opened 4 times' },
+      { url: 'localhost:3000/s/b21xz0', meta: 'Never expires · opened 19 times' }
+    ];
+    var TABS = [
+      { id: 'mcp', label: 'MCP server', desc: 'Add this to Claude Desktop, Cursor or any MCP client. They get a search_project_docs tool that queries this RAG.',
+        code: '{\n  "mcpServers": {\n    "project-docs": {\n      "command": "npx",\n      "args": ["folderrag", "mcp", "project-docs"]\n    }\n  }\n}' },
+      { id: 'api', label: 'REST API', desc: 'Ask a question from any script. Returns the answer, the sources, and the retrieved chunks with their scores.',
+        code: 'curl -X POST localhost:3000/api/rag/project-docs/query \\\n  -H "Authorization: Bearer $FOLDERRAG_KEY" \\\n  -d \'{"question": "How do we run migrations?", "topK": 5}\'' },
+      { id: 'widget', label: 'Website widget', desc: 'Paste this into any web page to add a chat bubble connected to this RAG.',
+        code: '<script\n  src="http://localhost:3000/widget.js"\n  data-rag="project-docs"\n  data-theme="light"\n></scr' + 'ipt>' }
+    ];
+    var tab = TABS.find(function (t) { return t.id === st.tab; });
+    var tabs = TABS.map(function (t) {
+      var on = t.id === st.tab;
+      return { label: t.label, on: on, pick: function () { self.setState({ tab: t.id }); },
+        style: 'min-height: 40px; padding: 0 14px; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; ' +
+          (on ? 'border: 1px solid #18181B; background: #18181B; color: #FFFFFF' : 'border: 1px solid #D4D4CF; background: #FFFFFF; color: #18181B') };
+    });
+    return {
+      accent: accent, stats: stats, folders: folders, links: links, tabs: tabs, tab: tab, pw: st.pw,
+      togglePw: function () { self.setState({ pw: !self.state.pw }); },
+      pwTrack: 'flex: none; position: relative; width: 36px; height: 20px; border-radius: 999px; background: ' + (st.pw ? accent : '#C9C9C3'),
+      pwKnob: 'position: absolute; top: 2px; left: ' + (st.pw ? '18px' : '2px') + '; width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF'
+    };
+  }
+}
+</script>
+</body>
+</html>
