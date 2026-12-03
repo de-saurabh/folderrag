@@ -1,40 +1,22 @@
 {
   "name": "folderrag",
-  "version": "0.0.1",
   "private": true,
   "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "packageManager": "npm@11.20.0",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "test": "vitest run",
-    "check:wiki": "tsx scripts/check-wiki.ts",
-    "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx scripts/migrate.ts",
-    "gen:registry": "tsx scripts/gen-registry.ts",
-    "pretest": "npm run gen:registry",
-    "predev": "npm run gen:registry",
-    "prebuild": "npm run gen:registry",
-    "precheck:wiki": "npm run gen:registry"
-  },
-  "dependencies": {
-    "@lancedb/lancedb": "^0.42.1",
-    "ai": "^7.0.188",
-    "apache-arrow": "^21.2.0",
-    "better-sqlite3": "^13.2.0",
-    "drizzle-orm": "^0.45.4",
-    "next": "^16.5.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "zod": "^4.6.7"
+    "dev": "turbo run dev",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "check:wiki": "turbo run check:wiki"
   },
   "devDependencies": {
-    "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^26.6.11",
-    "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0",
-    "drizzle-kit": "^0.31.11",
     "tsx": "^4.23.15",
+    "turbo": "^2.11.13",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }

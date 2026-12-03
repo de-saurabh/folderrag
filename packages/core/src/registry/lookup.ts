@@ -1,9 +1,18 @@
-import { plugins } from '@/plugins/index.generated';
+import { plugins } from '../plugins/index.generated';
 import { settingsToZod, type AnySetting } from './setting';
 import { optionWikiSchema, settingWikiSchema } from './wiki';
 
 
-export const registry = { chunker: plugins.filter((p) => p.kind === 'chunker') };
+export const registry = {
+  chunker: plugins.filter((p) => p.kind === 'chunker'),
+  parser: plugins.filter((p) => p.kind === 'parser'),
+};
+
+/** The parser that handles this file name, or undefined if the type is unsupported. */
+export function getParserFor(fileName: string) {
+  const ext = fileName.slice(fileName.lastIndexOf('.')).toLowerCase();
+  return registry.parser.find((p) => p.extensions.includes(ext));
+}
 
 export function getChunker(id: string) {
   const p = registry.chunker.find((c) => c.id === id);

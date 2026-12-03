@@ -32,7 +32,9 @@ If the owner says "just build it" for a specific part, do that part fully.
 | Area | Choice | Why |
 |---|---|---|
 | Language | TypeScript, Node 20+ | Owner's strength |
-| App | Next.js (App Router) — UI + API routes in one | One process, simple to run |
+| Monorepo | **Turborepo** + npm workspaces | One `npm run dev` starts everything |
+| API | **Express** (`apps/api`) — REST + SSE | Plain Node, owner's strength |
+| UI | **Vite + React** (`apps/web`) — talks to the API via `/api` proxy | Fast, no framework magic |
 | LLM + embeddings | **Vercel AI SDK** (`ai` package) with providers: Ollama (default), OpenAI, Anthropic, Gemini, Groq, OpenRouter | One interface, switch per RAG / per chat |
 | Default models | Ollama: `llama3.1:8b` (chat), `nomic-embed-text` (embeddings) | Free, local, private |
 | Vector store | **LanceDB** (embedded, file-based) | No server to install |
@@ -43,7 +45,7 @@ If the owner says "just build it" for a specific part, do that part fully.
 | Validation | Zod | Generated from the plugin registry |
 | Jobs | In-process job queue with progress events (SSE) | Indexing big folders |
 | Tests | Vitest | |
-| Run | `npm run dev`; also `docker-compose.yml` with Ollama | One-command start |
+| Run | `npm run dev` (turbo starts API on :3001 and web on :5173); also `docker-compose.yml` with Ollama | One-command start |
 
 ## Non-negotiable principles
 
@@ -60,8 +62,9 @@ The UI was designed up front. Reference screens are in `docs/design/` (see its R
 
 ## Repo conventions
 
-- `src/plugins/<kind>/<id>.ts` — one file per option (see ARCHITECTURE).
-- `src/core/` — pipeline: ingest → parse → chunk → embed → store → retrieve → generate.
-- `src/app/` — Next.js routes and pages.
+- `packages/core/src/plugins/<kind>/<id>.ts` — one file per option (see ARCHITECTURE).
+- `packages/core/src/registry/` — `defineX`, `setting.*`, lookups, wiki check. Plugins import from `registry/index.ts` only (it must never import plugins: circular).
+- `packages/core/src/pipeline/` — ingest → parse → chunk → embed → store → retrieve → generate.
+- `apps/api/` — Express routes. `apps/web/` — Vite + React pages. Both depend on `@folderrag/core`; core knows nothing about HTTP or React.
 - `wiki/` is generated from the registry at build time; don't hand-edit generated files.
 - Small commits, one per milestone step. Conventional commit messages.

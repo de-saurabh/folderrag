@@ -1,4 +1,4 @@
-import { defineChunker, setting } from '@/registry';
+import { defineChunker, setting } from '../../registry';
 
 // Dummy plugin for M0: proves the registry, the wiki check and the settings schema work.
 // The real chunkers arrive in M2.

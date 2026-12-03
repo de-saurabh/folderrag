@@ -1,0 +1,35 @@
+{
+  "name": "@folderrag/core",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "check:wiki": "tsx scripts/check-wiki.ts",
+    "gen:registry": "tsx scripts/gen-registry.ts",
+    "pretest": "npm run gen:registry",
+    "precheck:wiki": "npm run gen:registry",
+    "db:generate": "drizzle-kit generate"
+  },
+  "dependencies": {
+    "@lancedb/lancedb": "^0.42.1",
+    "ai": "^7.0.188",
+    "apache-arrow": "^21.2.0",
+    "better-sqlite3": "^13.2.0",
+    "drizzle-orm": "^0.45.4",
+    "ignore": "^7.0.17",
+    "mammoth": "^1.13.0",
+    "picomatch": "^4.0.7",
+    "unpdf": "^2.2.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/picomatch": "^4.0.3",
+    "drizzle-kit": "^0.31.11"
+  }
+}

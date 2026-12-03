@@ -4,7 +4,7 @@ Each milestone = explain → build (owner writes the `TODO(you)` parts) → revi
 "Owner writes" items are the learning core. Claude writes everything else.
 
 ## M0 — Skeleton
-- Next.js + TS + Vitest + Drizzle/SQLite + LanceDB set up; `docker-compose.yml` with Ollama.
+- Turborepo monorepo: Express API, Vite + React web, shared core package; TS + Vitest + Drizzle/SQLite + LanceDB set up; `docker-compose.yml` with Ollama.
 - Ollama health check + installed-model list.
 - Registry scaffolding (`defineChunker`, `setting.*`, wiki check script) with one dummy plugin.
 - **Learn:** what RAG is, end to end, in one page.
@@ -40,7 +40,7 @@ Each milestone = explain → build (owner writes the `TODO(you)` parts) → revi
 ## M6 — The app (UI)
 - Screens from `docs/design/`: Home, Builder (+ presets, Advanced toggle, cost estimate), Chat (+ history, ratings, "how this answer was made").
 - Builder renders entirely from the registry; wiki panel follows the focused field and lists every option.
-- Indexing job progress (SSE). Each RAG at `/rag/:slug`.
+- Indexing job progress (SSE). Each RAG at `/rag/:slug` (React Router in `apps/web`; data from `apps/api`).
 
 ## M7 — Understand your index
 - Explore screen: chunk viewer (overlap highlighted), embedding map (UMAP/PCA → 2D), nearest neighbours.

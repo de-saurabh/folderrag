@@ -37,8 +37,8 @@ Every option the user can choose is a plugin, defined in **one file**. The regis
 ### Shape of a plugin
 
 ```ts
-// src/plugins/chunkers/markdown-headings.ts
-import { defineChunker, setting } from '@/registry';
+// packages/core/src/plugins/chunkers/markdown-headings.ts
+import { defineChunker, setting } from '../../registry';
 
 export default defineChunker({
   id: 'markdown-headings',
@@ -73,7 +73,7 @@ Per **option**: `summary`, `bestFor`, optional `analogy`, `tradeoffs`.
 
 ### Discovery
 
-Plugins are discovered via `import.meta.glob` / a generated index file (`npm run gen:registry`) so that dropping a file in a folder is enough.
+Plugins are discovered via a generated index file (`npm run gen:registry -w @folderrag/core`) so that dropping a file in a folder is enough.
 
 ## Data model (SQLite)
 
