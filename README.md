@@ -16,7 +16,7 @@ Folder ──▶ Ingest ──▶ Parse ──▶ Chunk ──▶ Embed ──�
 Question ──▶ Embed ──▶ Retrieve (vector / BM25 / hybrid) ─┘──▶ (Re-rank) ──▶ Prompt ──▶ LLM ──▶ Answer + citations
 ```
 
-| Plugin kind   | Examples                                             |
+| Plugin kind   | Examples (the architecture's target set, not all built yet) |
 | ------------- | ---------------------------------------------------- |
 | `parser`      | unpdf, mammoth, plaintext                            |
 | `chunker`     | fixed-size, recursive, markdown-headings, semantic   |
@@ -35,13 +35,17 @@ Tracked against [docs/ROADMAP.md](docs/ROADMAP.md).
 | Milestone | Scope | State |
 | --------- | ----- | ----- |
 | M0 | Turborepo skeleton, Express API, Vite + React web, plugin registry, Ollama health check | Done |
-| M1 | Folder walking, parsing (plaintext, PDF, DOCX), hash-based change detection | In progress |
+| M1 | Folder walking, parsing (plaintext, PDF, DOCX), hash-based change detection | In progress: parsers and `diffFiles` done; `walkFolder` and content hashing are open |
 | M2 | Chunking plugins | Planned |
 | M3 | Embeddings and vector storage | Planned |
 | M4 | Retrieval: vector, BM25, hybrid | Planned |
 | Later | Re-ranking, generation with citations, the builder UI, evals | Planned |
 
 Planned next: a retrieval **eval harness** (labeled questions, hit-rate and answer quality), so each setting's effect is measured rather than assumed.
+
+### About the failing tests
+
+This project is a learning exercise: the core RAG steps are written by the owner, one milestone at a time. Each unfinished step is a `TODO(you)` stub with a failing test that defines "done". Right now that is `walkFolder` and the content hash in `packages/core/src/pipeline/ingest.ts` (8 tests). A red test here means "not built yet", not "broken".
 
 ## Tech stack
 
@@ -55,7 +59,7 @@ Needs Node 20+ and [Ollama](https://ollama.com) (or Docker, see below).
 npm install
 cp .env.example .env
 npm run dev          # API and web in watch mode
-npm test             # unit tests
+npm test             # unit tests (some fail on purpose, see below)
 ```
 
 Pull the default local models:
