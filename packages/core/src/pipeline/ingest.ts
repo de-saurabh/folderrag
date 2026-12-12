@@ -65,5 +65,21 @@ export type Changes = {
  * Each list holds paths, sorted. Hint: a Map from path to hash makes this a few lines.
  */
 export function diffFiles(known: HashedFile[], current: HashedFile[]): Changes {
-  throw new Error('TODO(you): diffFiles');
+  const knownHashes = new Map(known.map((f) => [f.path, f.hash]));
+  const currentPaths = new Set(current.map((f) => f.path));
+
+  const changes: Changes = { added: [], changed: [], unchanged: [], deleted: [] };
+
+  for (const file of current) {
+    const oldHash = knownHashes.get(file.path);
+    if (oldHash === undefined) changes.added.push(file.path);
+    else if (oldHash === file.hash) changes.unchanged.push(file.path);
+    else changes.changed.push(file.path);
+  }
+  for (const file of known) {
+    if (!currentPaths.has(file.path)) changes.deleted.push(file.path);
+  }
+
+  for (const list of Object.values(changes)) list.sort();
+  return changes;
 }
